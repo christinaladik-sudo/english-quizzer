@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quizzer</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f5f7fb;
+  color: #222;
+}
+
+header {
+  background: white;
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.container {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.green {
+  background: #22c55e;
+  color: white;
+}
+
+.red {
+  background: #ef4444;
+  color: white;
+}
+
+.gray {
+  background: #e5e7eb;
+  color: #222;
+}
+
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.set {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  margin: 10px 0;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.set-title {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.small {
+  color: #777;
+  font-size: 14px;
+}
+
+.word-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.word {
+  font-weight: bold;
+}
+
+.translation {
+  color: #666;
+}
+
+.actions button {
+  margin-left: 5px;
+}
+
+.center {
+  text-align: center;
+}
+
+.big-word {
+  font-size: 42px;
+  font-weight: bold;
+  margin: 35px 0;
+}
+
+.big-translation {
+  font-size: 28px;
+  color: #555;
+  margin: 20px;
+}
+
+.progress {
+  background: #e5e7eb;
+  border-radius: 20px;
+  height: 12px;
+  overflow: hidden;
+  margin: 10px 0 20px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #4f46e5;
+  width: 0%;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  flex: 1;
+  min-width: 120px;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none;
+}
+
+.search {
+  margin-bottom: 15px;
+}
+
+.quiz-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.back {
+  margin-bottom: 15px;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+  padding: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🇬🇧 English Quizzer</h1>
+</header>
+
+<div class="container">
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div id="home">
+
+    <div class="card">
+      <h2>🗂️ Мои наборы</h2>
+
+      <button class="primary" onclick="showCreateSet()">
+        ➕ Создать набор
+      </button>
+
+      <div id="setsList"></div>
+    </div>
+
+  </div>
+
+
+  <!-- СОЗДАНИЕ НАБОРА -->
+  <div id="createSet" class="hidden">
+
+    <button class="gray back" onclick="goHome()">← Назад</button>
+
+    <div class="card">
+
+      <h2>Создать набор</h2>
+
+      <input
+        id="setName"
+        placeholder="Название набора, например B1"
+      >
+
+      <button class="primary" onclick="createSet()">
+        Создать
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- НАБОР -->
+  <div id="setPage" class="hidden">
+
+    <button class="gray back" onclick="goHome()">← Мои наборы</button>
+
+    <div class="card">
+
+      <h2 id="currentSetName"></h2>
+
+      <div id="statistics"></div>
+
+      <button class="primary" onclick="showAddWord()">
+        ➕ Добавить слово
+      </button>
+
+      <button class="green" onclick="startQuiz()">
+        🧠 Повторять
+      </button>
+
+      <button class="gray" onclick="shuffleWords()">
+        🔀 Перемешать
+      </button>
+
+    </div>
+
+
+    <div class="card">
+
+      <input
+        class="search"
+        id="search"
+        placeholder="🔍 Поиск слова..."
+        oninput="renderWords()"
+      >
+
+      <div id="wordsList"></div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ДОБАВЛЕНИЕ СЛОВА -->
+  <div id="addWordPage" class="hidden">
+
+    <button class="gray back" onclick="openSet(currentSetId)">
+      ← Назад
+    </button>
+
+    <div class="card">
+
+      <h2>➕ Добавить слово</h2>
+
+      <input id="wordInput" placeholder="English word">
+
+      <input id="translationInput" placeholder="Перевод">
+
+      <button class="primary" onclick="addWord()">
+        Добавить
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- QUIZ -->
+  <div id="quizPage" class="hidden">
+
+    <button class="gray back" onclick="openSet(currentSetId)">
+      ← Выйти
+    </button>
+
+    <div class="card center">
+
+      <div id="quizCounter"></div>
+
+      <div class="big-word" id="quizWord"></div>
+
+      <button
+        class="gray"
+        id="showAnswerButton"
+        onclick="showAnswer()"
+      >
+        👀 Показать перевод
+      </button>
+
+      <div
+        class="big-translation"
+        id="quizTranslation"
+      ></div>
+
+      <div
+        class="quiz-buttons hidden"
+        id="answerButtons"
+      >
+
+        <button
+          class="red"
+          onclick="answer(false)"
+        >
+          ❌ Не знаю
+        </button>
+
+        <button
+          class="green"
+          onclick="answer(true)"
+        >
+          ✅ Знаю
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+let data = JSON.parse(
+  localStorage.getItem("englishQuizzer")
+) || {
+  sets: []
+};
+
+let currentSetId = null;
+
+let quizWords = [];
+let quizIndex = 0;
+
+let currentAnswerShown = false;
+
+
+/* СОХРАНЕНИЕ */
+
+function save() {
+  localStorage.setItem(
+    "englishQuizzer",
+    JSON.stringify(data)
+  );
+}
+
+
+/* ЭКРАНЫ */
+
+function hideAll() {
+
+  document
+    .querySelectorAll(".container > div")
+    .forEach(el => el.classList.add("hidden"));
+
+}
+
+
+function goHome() {
+
+  hideAll();
+
+  document
+    .getElementById("home")
+    .classList.remove("hidden");
+
+  renderSets();
+
+}
+
+
+/* НАБОРЫ */
+
+function showCreateSet() {
+
+  hideAll();
+
+  document
+    .getElementById("createSet")
+    .classList.remove("hidden");
+
+}
+
+
+function createSet() {
+
+  const name =
+    document
+      .getElementById("setName")
+      .value
+      .trim();
+
+  if (!name) {
+    alert("Введите название набора");
+    return;
+  }
+
+  const newSet = {
+
+    id: Date.now(),
+
+    name: name,
+
+    words: []
+
+  };
+
+  data.sets.push(newSet);
+
+  save();
+
+  document
+    .getElementById("setName")
+    .value = "";
+
+  openSet(newSet.id);
+
+}
+
+
+function renderSets() {
+
+  const container =
+    document.getElementById("setsList");
+
+  container.innerHTML = "";
+
+  if (data.sets.length === 0) {
+
+    container.innerHTML =
+      '<div class="empty">У тебя пока нет наборов.</div>';
+
+    return;
+
+  }
+
+  data.sets.forEach(set => {
+
+    const div =
+      document.createElement("div");
+
+    div.className = "set";
+
+    div.innerHTML = `
+
+      <div>
+
+        <div class="set-title">
+          ${escapeHtml(set.name)}
+        </div>
+
+        <div class="small">
+          ${set.words.length} слов
+        </div>
+
+      </div>
+
+      <div>
+
+        <button
+          class="primary"
+          onclick="openSet(${set.id})"
+        >
+          Открыть
+        </button>
+
+        <button
+          class="red"
+          onclick="deleteSet(${set.id})"
+        >
+          🗑️
+        </button>
+
+      </div>
+
+    `;
+
+    container.appendChild(div);
+
+  });
+
+}
+
+
+function deleteSet(id) {
+
+  if (
+    !confirm(
+      "Удалить этот набор вместе со всеми словами?"
+    )
+  ) {
+    return;
+  }
+
+  data.sets =
+    data.sets.filter(
+      set => set.id !== id
+    );
+
+  save();
+
+  renderSets();
+
+}
+
+
+/* ОТКРЫТИЕ НАБОРА */
+
+function openSet(id) {
+
+  currentSetId = id;
+
+  const set =
+    getCurrentSet();
+
+  if (!set) return;
+
+  hideAll();
+
+  document
+    .getElementById("setPage")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("currentSetName")
+    .textContent =
+      "🇬🇧 " + set.name;
+
+  renderStatistics();
+
+  renderWords();
+
+}
+
+
+/* СЛОВА */
+
+function showAddWord() {
+
+  hideAll();
+
+  document
+    .getElementById("addWordPage")
+    .classList.remove("hidden");
+
+}
+
+
+function addWord() {
+
+  const word =
+    document
+      .getElementById("wordInput")
+      .value
+      .trim();
+
+  const translation =
+    document
+      .getElementById("translationInput")
+      .value
+      .trim();
+
+  if (!word || !translation) {
+
+    alert(
+      "Введите слово и перевод"
+    );
+
+    return;
+
+  }
+
+  const set =
+    getCurrentSet();
+
+  set.words.push({
+
+    id: Date.now(),
+
+    word: word,
+
+    translation: translation,
+
+    known: 0,
+
+    unknown: 0
+
+  });
+
+  save();
+
+  document
+    .getElementById("wordInput")
+    .value = "";
+
+  document
+    .getElementById("translationInput")
+    .value = "";
+
+  openSet(currentSetId);
+
+}
+
+
+function renderWords() {
+
+  const set =
+    getCurrentSet();
+
+  if (!set) return;
+
+  const search =
+    document
+      .getElementById("search")
+      .value
+      .toLowerCase();
+
+  const container =
+    document.getElementById("wordsList");
+
+  container.innerHTML = "";
+
+  const filtered =
+    set.words.filter(word =>
+
+      word.word
+        .toLowerCase()
+        .includes(search)
+
+      ||
+
+      word.translation
+        .toLowerCase()
+        .includes(search)
+
+    );
+
+  if (filtered.length === 0) {
+
+    container.innerHTML =
+      '<div class="empty">Слов нет.</div>';
+
+    return;
+
+  }
+
+  filtered.forEach(word => {
+
+    const row =
+      document.createElement("div");
+
+    row.className = "word-row";
+
+    row.innerHTML = `
+
+      <div>
+
+        <div class="word">
+          ${escapeHtml(word.word)}
+        </div>
+
+        <div class="translation">
+          ${escapeHtml(word.translation)}
+        </div>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          class="gray"
+          onclick="editWord(${word.id})"
+        >
+          ✏️
+        </button>
+
+        <button
+          class="red"
+          onclick="deleteWord(${word.id})"
+        >
+          🗑️
+        </button>
+
+      </div>
+
+    `;
+
+    container.appendChild(row);
+
+  });
+
+}
+
+
+/* РЕДАКТИРОВАНИЕ */
+
+function editWord(id) {
+
+  const set =
+    getCurrentSet();
+
+  const word =
+    set.words.find(
+      w => w.id === id
+    );
+
+  if (!word) return;
+
+  const newWord =
+    prompt(
+      "Английское слово:",
+      word.word
+    );
+
+  if (newWord === null) return;
+
+  const newTranslation =
+    prompt(
+      "Перевод:",
+      word.translation
+    );
+
+  if (newTranslation === null) return;
+
+  word.word =
+    newWord.trim();
+
+  word.translation =
+    newTranslation.trim();
+
+  save();
+
+  renderWords();
+
+}
+
+
+function deleteWord(id) {
+
+  if (
+    !confirm(
+      "Удалить это слово?"
+    )
+  ) {
+    return;
+  }
+
+  const set =
+    getCurrentSet();
+
+  set.words =
+    set.words.filter(
+      word => word.id !== id
+    );
+
+  save();
+
+  renderStatistics();
+
+  renderWords();
+
+}
+
+
+/* СТАТИСТИКА */
+
+function renderStatistics() {
+
+  const set =
+    getCurrentSet();
+
+  const total =
+    set.words.length;
+
+  const known =
+    set.words.reduce(
+      (sum, word) =>
+        sum + word.known,
+      0
+    );
+
+  const unknown =
+    set.words.reduce(
+      (sum, word) =>
+        sum + word.unknown,
+      0
+    );
+
+  const attempts =
+    known + unknown;
+
+  const percent =
+    attempts === 0
+      ? 0
+      : Math.round(
+          known / attempts * 100
+        );
+
+  document
+    .getElementById("statistics")
+    .innerHTML = `
+
+      <div class="stats">
+
+        <div class="stat">
+
+          <div class="stat-number">
+            ${total}
+          </div>
+
+          <div>
+            Всего слов
+          </div>
+
+        </div>
+
+        <div class="stat">
+
+          <div class="stat-number">
+            ${known}
+          </div>
+
+          <div>
+            ✅ Знаю
+          </div>
+
+        </div>
+
+        <div class="stat">
+
+          <div class="stat-number">
+            ${unknown}
+          </div>
+
+          <div>
+            ❌ Не знаю
+          </div>
+
+        </div>
+
+        <div class="stat">
+
+          <div class="stat-number">
+            ${percent}%
+          </div>
+
+          <div>
+            📊 Прогресс
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="progress">
+
+        <div
+          class="progress-bar"
+          style="width:${percent}%"
+        ></div>
+
+      </div>
+
+    `;
+
+}
+
+
+/* ПЕРЕМЕШИВАНИЕ */
+
+function shuffleWords() {
+
+  const set =
+    getCurrentSet();
+
+  set.words.sort(
+    () => Math.random() - 0.5
+  );
+
+  save();
+
+  renderWords();
+
+  alert("Слова перемешаны 🔀");
+
+}
+
+
+/* QUIZ */
+
+function startQuiz() {
+
+  const set =
+    getCurrentSet();
+
+  if (set.words.length === 0) {
+
+    alert(
+      "Сначала добавь хотя бы одно слово."
+    );
+
+    return;
+
+  }
+
+  quizWords =
+    [...set.words];
+
+  quizWords.sort(
+    () => Math.random() - 0.5
+  );
+
+  quizIndex = 0;
+
+  hideAll();
+
+  document
+    .getElementById("quizPage")
+    .classList.remove("hidden");
+
+  showQuizWord();
+
+}
+
+
+function showQuizWord() {
+
+  const word =
+    quizWords[quizIndex];
+
+  currentAnswerShown = false;
+
+  document
+    .getElementById("quizWord")
+    .textContent =
+      word.word;
+
+  document
+    .getElementById("quizTranslation")
+    .textContent = "";
+
+  document
+    .getElementById("answerButtons")
+    .classList.add("hidden");
+
+  document
+    .getElementById("showAnswerButton")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("quizCounter")
+    .textContent =
+      `Слово ${quizIndex + 1} из ${quizWords.length}`;
+
+}
+
+
+function showAnswer() {
+
+  const word =
+    quizWords[quizIndex];
+
+  document
+    .getElementById("quizTranslation")
+    .textContent =
+      word.translation;
+
+  document
+    .getElementById("answerButtons")
+    .classList.remove("hidden");
+
+  document
+    .getElementById("showAnswerButton")
+    .classList.add("hidden");
+
+  currentAnswerShown = true;
+
+}
+
+
+function answer(known) {
+
+  const set =
+    getCurrentSet();
+
+  const word =
+    set.words.find(
+      w => w.id === quizWords[quizIndex].id
+    );
+
+  if (known) {
+
+    word.known++;
+
+  } else {
+
+    word.unknown++;
+
+  }
+
+  save();
+
+  quizIndex++;
+
+  if (
+    quizIndex >= quizWords.length
+  ) {
+
+    alert(
+      "🎉 Повторение закончено!"
+    );
+
+    openSet(currentSetId);
+
+    return;
+
+  }
+
+  showQuizWord();
+
+}
+
+
+/* ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ */
+
+function getCurrentSet() {
+
+  return data.sets.find(
+    set => set.id === currentSetId
+  );
+
+}
+
+
+function escapeHtml(text) {
+
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+}
+
+
+/* ЗАПУСК */
+
+renderSets();
+
+</script>
+
+</body>
+</html>
